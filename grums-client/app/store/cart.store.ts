@@ -64,9 +64,9 @@ export const useCartStore = create<ICartStore>() (
                 const sortedA = [...i.modifiers].sort((a, b) => a.id.localeCompare(b.id));
                 const sortedB = [...item.modifiers].sort((a, b) => a.id.localeCompare(b.id));
                 return sortedA.every((mod, idx) =>
-                mod.id === sortedB[idx].id &&
-                mod.isExtra === sortedB[idx].isExtra &&
-                mod.isLight === sortedB[idx].isLight
+                    mod.id === sortedB[idx].id &&
+                    mod.isExtra === sortedB[idx].isExtra &&
+                    mod.isLight === sortedB[idx].isLight
                 );
             });
 

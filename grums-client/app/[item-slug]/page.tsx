@@ -48,6 +48,30 @@ export default async function EditSubPage(props: {
       return { ...group, modifiers: { elements: modifiers } };
     })
   );
+  let item: IItem;
+  let variations: IItem[];
+  
+  try {
+    item = await getItemById(searchParams.id);
+  } catch {
+    const itemGroup = await getItemGroupById(searchParams.id);
+    variations = itemGroup.items.elements;
+    
+    if (!variations || variations.length === 0) {
+      throw new Error("Item or item variations could not be found.");
+    }
+
+    item = variations[0];
+  }
+
+
+  const groups = await getModifierGroups(searchParams.id);
+  const modifierGroups = await Promise.all(
+    groups.map(async (group: IModifierGroup) => {
+      const modifiers = await getModifiers(group.id);
+      return { ...group, modifiers: { elements: modifiers } };
+    })
+  );
   return (
     <main className="max-w-7xl mx-auto px-6 py-10">
       <SubCustomizer
@@ -55,6 +79,13 @@ export default async function EditSubPage(props: {
         variations={variations}
         modifierGroups={modifierGroups}
         itemPath={`/${slug}?id=${itemId}`}
+        editCartItemId={editCartItemId}
+      />
+      <SubCustomizer
+        item={item}
+        variations={variations}
+        modifierGroups={modifierGroups}
+        itemPath={`/${slug}?id=${searchParams.id}`}
         editCartItemId={editCartItemId}
       />
     </main>
