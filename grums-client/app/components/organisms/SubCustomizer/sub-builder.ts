@@ -7,4 +7,9 @@ export function getDefaultIds(itemId: string) : string[] {
 
 export function getAllModifiers(groups: IModifierGroup[]): IModifier[] {
     return groups.flatMap(group => group.modifiers?.elements ?? []);
-  }
+}
+
+export function getRemovedDefaults(itemId: string, groups: IModifierGroup[], selectedIds: string[]) : IModifier[] {
+    const removedIds = getDefaultIds(itemId).filter(id => !selectedIds.includes(id));
+    return getAllModifiers(groups).filter(modifier => removedIds.includes(modifier.id));
+}
