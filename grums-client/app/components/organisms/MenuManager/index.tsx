@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import { Stack } from '@mui/material';
 import PillButton from "@/app/components/atoms/PillButton";
 import { IItem } from '@/app/common/interfaces/item.interface';
@@ -15,11 +15,20 @@ export default function MenuManager({ initialCategories }: {
   initialCategories: ICategory[]}) {
 
     const [searchValue, setSearchValue] = useState('');
-    const [items, setItems] = useState<IItem[] | IItemGroup[]>([]);
+    const [items, setItems] = useState<(IItem | IItemGroup)[]>([]);
     const [activeCategory, setActiveCategory] = useState(initialCategories[0]);
+    const [isLoading, setIsLoading] = useState<boolean>(true);
+    const cacheRef = useRef(new Map<string, (IItem | IItemGroup)[]>());
 
     useEffect(() => {
+      setIsLoading(true);
       if (!activeCategory?.id) return;
+      const cached = cacheRef.current.get(activeCategory.id);
+      if (cached) {
+        setItems(cached);
+        setIsLoading(false);
+        return;
+      }
       getItemsByCategory(activeCategory.id).then( async (items) => {
         const result = [];
         const seenGroupIds = new Set<string>();
@@ -32,7 +41,9 @@ export default function MenuManager({ initialCategories }: {
             result.push(await getItemGroupById(item.itemGroup.id));
           }
         }
+        cacheRef.current.set(activeCategory.id, result);
         setItems(result);
+        setIsLoading(false);
       });
     }, [activeCategory]);
 
@@ -57,15 +68,13 @@ export default function MenuManager({ initialCategories }: {
           <Search onSearch={(v) => setSearchValue(v)} />
         </div>
         <div className="flex justify-center">
-          <Stack spacing={4}>
-          {filteredItems.map((item) =>
-            item.itemGroup ? (
-              <ItemCard key={item.id} item={item} />
-            ) : (
-              <ItemCard key={item.id} item={item} />
-            )
-          )}
-          </Stack>
+          {!isLoading ? (
+            <Stack spacing={4}>
+            {filteredItems.map((item) => <ItemCard key={item.id} item={item} />)}
+            </Stack>
+          ) : 
+          <>LOADING...-</>
+          }
         </div>
       </div>
     );
