@@ -1,6 +1,7 @@
 import { IItem } from "@/app/common/interfaces/item.interface";
 import { IModifier, IModifierGroup } from "@/app/common/interfaces/modifier.interface";
 import { DEFAULT_INGREDIENTS } from "@/app/common/util/recepies";
+import { ICartItem } from "@/app/store/cart.store";
 
 export type Selections = {
     selectedIds: string[];
@@ -37,4 +38,53 @@ export function calculatePrice(item: IItem, groups: IModifierGroup[], selections
     }, 0);
 
     return ((item.price ?? 0) + modifiersPrice) * selections.quantity;
+}
+
+export type Replacement = { added: IModifier; removed: IModifier };
+
+export function getReplacements(itemId: string, groups: IModifierGroup[], selections: Selections): Replacement[] {
+  const defaultIds = getDefaultIds(itemId);
+
+  return groups.flatMap(group => {
+    const modifiers = group.modifiers?.elements ?? [];
+
+    const removed = modifiers.filter(mod => defaultIds.includes(mod.id) && !selections.selectedIds.includes(mod.id));
+    const added = modifiers.filter(mod =>
+        selections.selectedIds.includes(mod.id) &&
+        (!defaultIds.includes(mod.id) || selections.extraIds.includes(mod.id))
+      );
+
+    const pairCount = Math.min(added.length, removed.length);
+    return added.slice(0, pairCount).map((mod, i) => ({ added: mod, removed: removed[i] }));
+  });
+}
+
+export function buildCartItem(item: IItem, groups: IModifierGroup[], selections: Selections, itemPath: string): Omit<ICartItem, 'cartItemId'> {
+    const defaultIds = getDefaultIds(item.id);
+    const selectedModifiers = getAllModifiers(groups.filter(mod => selections.selectedIds.includes(mod.id)));
+    const replacements = getReplacements(item.id, groups, selections);
+
+    return {
+        itemId: item.id,
+        name: item.name,
+        basePrice: item.price ?? 0,
+        modifiers: selectedModifiers.map(mod => ({
+            id: mod.id,
+            name: mod.name,
+            price: mod.price ?? 0,
+            isDefault: defaultIds.includes(mod.id),
+            isExtra: selections.extraIds.includes(mod.id),
+            isLight: selections.lightIds.includes(mod.id),
+            isReplacement: replacements.some(r => r.added.id === mod.id),
+            replacedName: replacements.find(r => r.added.id === mod.id)?.removed.name,
+        })),
+        removedModifiers: getRemovedDefaults(item.id, groups, selections.selectedIds).map(
+            mod => ({ id: mod.id, name: mod.name })
+        ),
+        quantity: selections.quantity,
+        totalPrice: calculatePrice(item, groups, selections),
+        itemPath: itemPath,
+        note: selections.note || undefined,
+    };
+
 }
