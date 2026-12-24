@@ -12,9 +12,9 @@ export function useSubSelections(initial: Selections) {
           if (isSelected) {
             return {
               ...prev,
-              selectedIds: prev.selectedIds.filter(x => x !== id),
-              extraIds: prev.extraIds.filter(x => x !== id),
-              lightIds: prev.lightIds.filter(x => x !== id),
+              selectedIds: prev.selectedIds.filter(selectedMod => selectedMod !== id),
+              extraIds: prev.extraIds.filter(selectedMod => selectedMod !== id),
+              lightIds: prev.lightIds.filter(selectedMod => selectedMod !== id),
             };
           }
       
@@ -23,7 +23,22 @@ export function useSubSelections(initial: Selections) {
       }
      
     function setExtra(id: string) {
+        setSelections(prev => {
+            const isExtra = prev.extraIds.includes(id);
 
+            if(isExtra) {
+                return{
+                    ...prev,
+                    extraIds: prev.extraIds.filter(extraMod => extraMod !== id),
+                }
+            }
+            return { 
+                ...prev,
+                extraIds: [...prev.extraIds, id],
+                lightIds: prev.lightIds.filter(lightMod => lightMod !== id) 
+            }
+            
+        })
     }
 
     function setLight(id: string) {
