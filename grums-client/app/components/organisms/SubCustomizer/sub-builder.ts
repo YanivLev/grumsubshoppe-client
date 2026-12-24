@@ -11,6 +11,8 @@ export type Selections = {
     note: string;
 }
 
+export type Replacement = { added: IModifier; removed: IModifier };
+
 export function getDefaultIds(itemId: string) : string[] {
     return (DEFAULT_INGREDIENTS[itemId] ?? []).map(defaultMod => defaultMod.id);
 }
@@ -40,8 +42,6 @@ export function calculatePrice(item: IItem, groups: IModifierGroup[], selections
     return ((item.price ?? 0) + modifiersPrice) * selections.quantity;
 }
 
-export type Replacement = { added: IModifier; removed: IModifier };
-
 export function getReplacements(itemId: string, groups: IModifierGroup[], selections: Selections): Replacement[] {
   const defaultIds = getDefaultIds(itemId);
 
@@ -61,8 +61,9 @@ export function getReplacements(itemId: string, groups: IModifierGroup[], select
 
 export function buildCartItem(item: IItem, groups: IModifierGroup[], selections: Selections, itemPath: string): Omit<ICartItem, 'cartItemId'> {
     const defaultIds = getDefaultIds(item.id);
-    const selectedModifiers = getAllModifiers(groups.filter(mod => selections.selectedIds.includes(mod.id)));
+    const selectedModifiers = getAllModifiers(groups).filter(mod => selections.selectedIds.includes(mod.id));
     const replacements = getReplacements(item.id, groups, selections);
+    const replacedIds = replacements.map(r => r.removed.id);
 
     return {
         itemId: item.id,
@@ -78,13 +79,13 @@ export function buildCartItem(item: IItem, groups: IModifierGroup[], selections:
             isReplacement: replacements.some(r => r.added.id === mod.id),
             replacedName: replacements.find(r => r.added.id === mod.id)?.removed.name,
         })),
-        removedModifiers: getRemovedDefaults(item.id, groups, selections.selectedIds).map(
-            mod => ({ id: mod.id, name: mod.name })
+        removedModifiers: getRemovedDefaults(item.id, groups, selections.selectedIds)
+            .filter(mod => !replacedIds.includes(mod.id))
+            .map(mod => ({ id: mod.id, name: mod.name })
         ),
         quantity: selections.quantity,
         totalPrice: calculatePrice(item, groups, selections),
         itemPath: itemPath,
         note: selections.note || undefined,
     };
-
 }
