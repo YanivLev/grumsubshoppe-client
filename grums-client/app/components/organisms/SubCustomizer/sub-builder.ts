@@ -1,7 +1,7 @@
 import { IItem } from "@/app/common/interfaces/item.interface";
 import { IModifier, IModifierGroup } from "@/app/common/interfaces/modifier.interface";
 import { DEFAULT_INGREDIENTS } from "@/app/common/util/recepies";
-import { ICartItem } from "@/app/store/cart.store";
+import { ICartItem, ICartModifier } from "@/app/store/cart.store";
 
 export type Selections = {
     selectedIds: string[];
@@ -57,6 +57,14 @@ export function getReplacements(itemId: string, groups: IModifierGroup[], select
     const pairCount = Math.min(added.length, removed.length);
     return added.slice(0, pairCount).map((mod, i) => ({ added: mod, removed: removed[i] }));
   });
+}
+
+export function getModifierLabel(mod: ICartModifier) : string {
+    if (mod.isReplacement && mod.replacedName) return `${mod.name} instead of ${mod.replacedName}`;
+    if (mod.isExtra) return `Extra ${mod.name}`;
+    if (mod.isLight) return `Light ${mod.name}`;
+    if (!mod.isDefault) return `Add ${mod.name}`;
+    return mod.name;
 }
 
 export function buildCartItem(item: IItem, groups: IModifierGroup[], selections: Selections, itemPath: string): Omit<ICartItem, 'cartItemId'> {

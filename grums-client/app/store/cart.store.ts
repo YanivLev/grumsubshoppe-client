@@ -1,7 +1,7 @@
 import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
 
-interface ICartModifier {
+export interface ICartModifier {
     id: string;
     name: string;
     price: number;
