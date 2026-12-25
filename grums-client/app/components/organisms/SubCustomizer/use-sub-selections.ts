@@ -4,7 +4,13 @@ import { Selections } from './sub-builder';
 export function useSubSelections(initial: Selections) {
 
     const QUANTITY_MAX = 100;
-    const [selections, setSelections] = useState<Selections>(initial);
+    const [selections, setSelections] = useState<Selections>({
+        selectedIds: [],
+        extraIds: [],
+        lightIds: [],
+        quantity: 1,
+        note: '',
+    });
 
     // If mod chip is checked remove from selectedId list, otherwise add it
     function toggle(id: string) {
@@ -75,7 +81,7 @@ export function useSubSelections(initial: Selections) {
         setSelections(prev => {
             return {
                 ...prev,
-                note: note,
+                note: note
             }
         })
     }

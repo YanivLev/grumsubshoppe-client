@@ -19,15 +19,12 @@ async function loadItem(id: string): Promise<{ name: string; item: IItem; variat
     const item = await getItemById(id);
     return { name: item.name, item };
   } catch {
-    try {
       const group = await getItemGroupById(id);
       const variations = group.items?.elements ?? [];
+      console.log("Variant", variations);
       if (variations.length === 0) notFound();
       return { name: group.name, item: variations[0], variations };
-    } catch {
-      notFound();
-    }
-  }
+    } 
 }
 
 // Fetch the item's modifier groups, then the modifiers inside each group.
