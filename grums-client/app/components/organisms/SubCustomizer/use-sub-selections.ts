@@ -1,9 +1,10 @@
 import { useState } from 'react';
 import { Selections } from './sub-builder';
 
-export function useSubSelections(initial: Selections) {
+export default function useSubSelections(initial: Selections) {
 
     const QUANTITY_MAX = 100;
+    
     const [selections, setSelections] = useState<Selections>({
         selectedIds: [],
         extraIds: [],

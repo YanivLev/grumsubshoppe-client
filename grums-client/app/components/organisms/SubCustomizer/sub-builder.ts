@@ -67,6 +67,11 @@ export function getModifierLabel(mod: ICartModifier) : string {
     return mod.name;
 }
 
+export function getModifierPrice(price: number, isDefault: boolean, isExtra: boolean): number {
+    if (isDefault) return isExtra ? price : 0;
+    return isExtra ? price * 2 : price;
+  }
+
 export function buildCartItem(item: IItem, groups: IModifierGroup[], selections: Selections, itemPath: string): Omit<ICartItem, 'cartItemId'> {
     const defaultIds = getDefaultIds(item.id);
     const selectedModifiers = getAllModifiers(groups).filter(mod => selections.selectedIds.includes(mod.id));
