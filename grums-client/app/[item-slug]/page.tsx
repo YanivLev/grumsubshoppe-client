@@ -14,22 +14,21 @@ type PageProps = {
 
 // The id in the URL is either a standalone item or an item group (e.g. Half/Whole Turkey).
 // Try it as an item first; if that fails, load it as a group and default to its first variation.
-async function loadItem(id: string): Promise<{ name: string; item: IItem; variations?: IItem[] }> {
+async function loadItem(id: string): Promise<{ name: string; variations: IItem[] }> {
   try {
     const item = await getItemById(id);
-    return { name: item.name, item };
+    return { name: item.name, variations: [item] };
   } catch {
-      const group = await getItemGroupById(id);
-      const variations = group.items?.elements ?? [];
-      console.log("Variant", variations);
-      if (variations.length === 0) notFound();
-      return { name: group.name, item: variations[0], variations };
-    } 
+    const group = await getItemGroupById(id);
+    const variations = group.items?.elements ?? [];
+    if (variations.length === 0) notFound();
+    return { name: group.name, variations };
+  }
 }
 
 // Fetch the item's modifier groups, then the modifiers inside each group.
-async function loadModifierGroups(itemId: string): Promise<IModifierGroup[]> {
-  const groups: IModifierGroup[] = await getModifierGroups(itemId);
+async function loadModifierGroups(id: string): Promise<IModifierGroup[]> {
+  const groups: IModifierGroup[] = await getModifierGroups(id);
   return Promise.all(
     groups.map(async (group) => {
       const modifiers = await getModifiers(group.id);
@@ -37,6 +36,17 @@ async function loadModifierGroups(itemId: string): Promise<IModifierGroup[]> {
     })
   );
 }
+
+async function loadModifiersByVariation(variations: IItem[]): Promise<Record<string, IModifierGroup[]>> {
+  const entries = await Promise.all(
+    variations.map(async (variation) => {
+      const groups = await loadModifierGroups(variation.id);
+      return [variation.id, groups] as const;
+    })
+  );
+  return Object.fromEntries(entries);
+}
+
 
 export async function generateMetadata({ searchParams }: PageProps): Promise<Metadata> {
   const { id } = await searchParams;
@@ -48,15 +58,15 @@ export default async function EditSubPage({ params, searchParams }: PageProps) {
   const { 'item-slug': slug } = await params;
   const { id, edit: editCartItemId } = await searchParams;
 
-  const { item, variations } = await loadItem(id);
-  const modifierGroups = await loadModifierGroups(item.id);
+  const { name, variations } = await loadItem(id);
+  const modifiersByVariation = await loadModifiersByVariation(variations);
 
   return (
     <main className="max-w-7xl mx-auto px-6 py-10">
       <SubCustomizer
-        item={item}
+        name={name}
         variations={variations}
-        modifierGroups={modifierGroups}
+        modifiersByVariation={modifiersByVariation}
         itemPath={`/${slug}?id=${id}`}
         editCartItemId={editCartItemId}
       />

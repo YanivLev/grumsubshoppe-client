@@ -16,7 +16,7 @@ async function request(path: string, options: RequestInit = {}) : Promise<any> {
         throw new Error(`HTTP error: ${res.status}`);
     }
 
-    return res.json() as Promise<any>;
+    return res.json();
 }
 
 export const get = (path: string) => request(path);
