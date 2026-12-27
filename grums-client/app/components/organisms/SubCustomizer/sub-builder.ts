@@ -73,7 +73,18 @@ export function getModifierPrice(price: number, isDefault: boolean, isExtra: boo
     if (isReplacement) return isExtra && !isDefault ? price: 0;
     if (isDefault) return isExtra ? price : 0;
     return isExtra ? price * 2 : price;
-  }
+}
+
+export function getInitialSelections(defaultIds: string[], editCartItem?: ICartItem): Selections {
+    if (!editCartItem) return {selectedIds: defaultIds, extraIds: [], lightIds: [], quantity: 1, note: ''};
+    return {
+        selectedIds: editCartItem.modifiers.map(mod => mod.id),
+        extraIds: editCartItem.modifiers.filter(mod => mod.isExtra).map(mod => mod.id),
+        lightIds: editCartItem.modifiers.filter(mod => mod.isLight).map(mod => mod.id),
+        quantity: editCartItem.quantity,
+        note: editCartItem.note ?? ''
+    }
+}
 
 export function buildCartItem(item: IItem, groups: IModifierGroup[], selections: Selections, itemPath: string): Omit<ICartItem, 'cartItemId'> {
     const defaultIds = getDefaultIds(item.id);

@@ -4,9 +4,9 @@ import { IItem } from "@/app/common/interfaces/item.interface";
 import { IModifierGroup } from "@/app/common/interfaces/modifier.interface";
 import ModifierGroup from "@/app/components/organisms/ModifierGroup";
 import SubSidebar from "@/app/components/organisms/SubSidebar";
-import { buildCartItem, getDefaultIds } from "./sub-builder";
+import { buildCartItem, getDefaultIds, getInitialSelections } from "./sub-builder";
 import useSubSelections from "./use-sub-selections";
-import { useCartStore } from '@/app/store/cart.store';
+import { ICartItem, useCartStore } from '@/app/store/cart.store';
 import { useRouter } from 'next/navigation';
 
 type VariationCustomizerProps = {
@@ -14,18 +14,12 @@ type VariationCustomizerProps = {
     modifierGroups: IModifierGroup[];
     itemPath: string;
     editCartItemId?: string;
+    editCartItem?: ICartItem;
 };
 
-export default function VariationCustomizer({ item, modifierGroups, itemPath, editCartItemId }: VariationCustomizerProps) {
+export default function VariationCustomizer({ item, modifierGroups, itemPath, editCartItemId, editCartItem }: VariationCustomizerProps) {
     const defaultIds = getDefaultIds(item.id);
-    console.log("Defaults", defaultIds)
-    const { selections, toggle, setExtra, setLight, setQuantity, setNote } = useSubSelections({
-        selectedIds: defaultIds,
-        extraIds: [],
-        lightIds: [],
-        quantity: 1,
-        note: '',
-    });
+    const { selections, toggle, setExtra, setLight, setQuantity, setNote } = useSubSelections(getInitialSelections(defaultIds,editCartItem));
 
     const preview = buildCartItem(item, modifierGroups, selections, itemPath);
 
@@ -35,13 +29,9 @@ export default function VariationCustomizer({ item, modifierGroups, itemPath, ed
     const router = useRouter();
 
     function handleAddToCart() {
-        if (editCartItemId) {
-            updateItem(editCartItemId, preview);
-            router.push('/#menu')
-        }
-        else {
-            addItem(preview);
-        }
+        if (editCartItemId) updateItem(editCartItemId, preview);
+        else addItem(preview);
+
         openCart();
         router.push('/#menu')
     }

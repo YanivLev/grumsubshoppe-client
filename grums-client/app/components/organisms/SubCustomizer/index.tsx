@@ -6,8 +6,8 @@ import { IModifierGroup } from "@/app/common/interfaces/modifier.interface";
 import SizeVariant from '../../molecules/SizeVariant';
 import VariationCustomizer from './variation-customizer';
 import ModifierGroupSkeleton from '../../molecules/ModifierGroupSkeleton';
-import SubSidebar from '../SubSidebar';
 import EmptySidebar from '../SubSidebar/empty-sidebar';
+import { useCartStore } from '@/app/store/cart.store';
 
 type SubCustomizerProps = {
   name: string;
@@ -17,13 +17,21 @@ type SubCustomizerProps = {
   editCartItemId?: string;
 };
 
-function handleAddToCart() {}
-
 export default function SubCustomizer({ name, variations, modifiersByVariation, itemPath, editCartItemId }: SubCustomizerProps) {
-  const [selectedVariationId, setSelectedVariationId] = useState<string | null>(
-    variations.length == 1 ? variations[0].id : null
+  
+  const editCartItem = useCartStore(state =>
+    state.items.find(cartItem => cartItem.cartItemId === editCartItemId)
   );
+
+  function getInitialVariationId(): string | null {
+    if (editCartItem) return editCartItem.itemId;
+    if (variations.length == 1) return variations[0].id;
+    return null;
+  }
+
+  const [selectedVariationId, setSelectedVariationId] = useState<string | null>(getInitialVariationId);
   const selectedVariation = variations.find(variation => variation.id == selectedVariationId);
+  
   const sizePicker = variations.length > 1 && (
     <SizeVariant
       variations={variations}
@@ -32,7 +40,7 @@ export default function SubCustomizer({ name, variations, modifiersByVariation, 
     />
   );
   
-  // Before a size is picked: same layout, skeletons, empty sidebar
+  // Before a size is picked, empty sidebar
   if (!selectedVariation) {
     return (
       <div className="flex flex-col lg:flex-row gap-20 lg:gap-50">
@@ -46,7 +54,6 @@ export default function SubCustomizer({ name, variations, modifiersByVariation, 
     );
   }
   
-  // After: the real customizer, with the picker passed in
   return (
     <VariationCustomizer
       key={selectedVariation.id}
@@ -54,9 +61,9 @@ export default function SubCustomizer({ name, variations, modifiersByVariation, 
       modifierGroups={modifiersByVariation[selectedVariation.id] ?? []}
       itemPath={itemPath}
       editCartItemId={editCartItemId}
+      editCartItem={editCartItem}
     />
   );
-
 }
 
 
