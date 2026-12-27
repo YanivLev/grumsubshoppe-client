@@ -3,55 +3,59 @@
 import { useState, useEffect } from 'react';
 import { IItem } from "@/app/common/interfaces/item.interface";
 import { IModifierGroup } from "@/app/common/interfaces/modifier.interface";
-import ModifierGroup from "@/app/components/organisms/ModifierGroup";
-import { buildCartItem, getDefaultIds } from "./sub-builder";
-import useSubSelections from "./use-sub-selections";
-import { Selections } from "./sub-builder";
+import SizeVariant from '../../molecules/SizeVariant';
+import VariationCustomizer from './variation-customizer';
+import ModifierGroupSkeleton from '../../molecules/ModifierGroupSkeleton';
 import SubSidebar from '../SubSidebar';
+import EmptySidebar from '../SubSidebar/empty-sidebar';
 
 type SubCustomizerProps = {
-  item: IItem,
-  variations?: IItem[],
-  modifierGroups: IModifierGroup[],
-  itemPath: string,
+  name: string;
+  variations: IItem[];
+  modifiersByVariation: Record<string, IModifierGroup[]>;
+  itemPath: string;
   editCartItemId?: string;
 };
 
 function handleAddToCart() {}
 
-export default function SubCustomizer({ item, modifierGroups, itemPath, editCartItemId }: SubCustomizerProps) {
-  const defaultIds = getDefaultIds(item.id);
-  const { selections, toggle, setExtra, setLight, setQuantity, setNote } = useSubSelections({ selectedIds: defaultIds, extraIds: [], lightIds: [], quantity: 1, note: '' });
-  const preview = buildCartItem(item, modifierGroups, selections, itemPath);
-
+export default function SubCustomizer({ name, variations, modifiersByVariation, itemPath, editCartItemId }: SubCustomizerProps) {
+  const [selectedVariationId, setSelectedVariationId] = useState<string | null>(
+    variations.length == 1 ? variations[0].id : null
+  );
+  const selectedVariation = variations.find(variation => variation.id == selectedVariationId);
+  const sizePicker = variations.length > 1 && (
+    <SizeVariant
+      variations={variations}
+      selectedItemId={selectedVariationId ?? undefined}
+      onSelect={(variation) => setSelectedVariationId(variation.id)}
+    />
+  );
   
-  // Draw one row of chips per modifier group
-  return (
-    <div className="flex flex-col lg:flex-row gap-20 lg:gap-50">
-      <div className="lg:order-2 flex-grow min-w-0">
-      {modifierGroups.map((group) => (
-        <ModifierGroup
-          key={group.id}
-          group={group}
-          defaultIds={defaultIds}
-          selectedIds={selections.selectedIds}
-          extraIds={selections.extraIds}
-          lightIds={selections.lightIds}
-          onToggle={toggle}
-          onExtra={setExtra}
-          onLight={setLight}
-        />
-      ))}
+  // Before a size is picked: same layout, skeletons, empty sidebar
+  if (!selectedVariation) {
+    return (
+      <div className="flex flex-col lg:flex-row gap-20 lg:gap-50">
+        <div className="lg:order-2 flex-grow min-w-0">
+          {sizePicker}
+          <ModifierGroupSkeleton />
+          <ModifierGroupSkeleton />
+        </div>
+        <EmptySidebar />
       </div>
-      <SubSidebar
-        preview={preview}
-        isEditing={!!editCartItemId}
-        onQuantityChange={setQuantity}
-        onNoteChange={setNote}
-        onAddToCart={handleAddToCart}
-      />
-    </div>
-  )
+    );
+  }
+  
+  // After: the real customizer, with the picker passed in
+  return (
+    <VariationCustomizer
+      key={selectedVariation.id}
+      item={selectedVariation}
+      modifierGroups={modifiersByVariation[selectedVariation.id] ?? []}
+      itemPath={itemPath}
+      editCartItemId={editCartItemId}
+    />
+  );
 
 }
 
