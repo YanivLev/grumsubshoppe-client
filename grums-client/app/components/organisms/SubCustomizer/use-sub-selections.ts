@@ -5,13 +5,7 @@ export default function useSubSelections(initial: Selections) {
 
     const QUANTITY_MAX = 100;
     
-    const [selections, setSelections] = useState<Selections>({
-        selectedIds: [],
-        extraIds: [],
-        lightIds: [],
-        quantity: 1,
-        note: '',
-    });
+    const [selections, setSelections] = useState<Selections>(initial);
 
     // If mod chip is checked remove from selectedId list, otherwise add it
     function toggle(id: string) {
