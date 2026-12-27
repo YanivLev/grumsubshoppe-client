@@ -32,7 +32,7 @@ export default function SubSidebar({ preview, isEditing, onQuantityChange, onNot
         {hasLines ? (
           <ul className="space-y-1">
           {preview.modifiers.map(mod => {
-            const linePrice = getModifierPrice(mod.price, mod.isDefault, mod.isExtra);
+            const linePrice = getModifierPrice(mod.price, mod.isDefault, mod.isExtra, mod.isReplacement);
             return (
               <li key={mod.id} className="text-sm text-gray-600">
                 {getModifierLabel(mod)}

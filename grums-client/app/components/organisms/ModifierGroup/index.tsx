@@ -23,7 +23,6 @@ interface ModifierGroupProps {
 
 export default function ModifierGroup({ group, selectedIds, defaultIds, onToggle, extraIds, onExtra, lightIds, onLight, hasError, isSizeGroup }: ModifierGroupProps) {
     const scrollRef = useRef<HTMLDivElement>(null);
-
     function scrollLeft() {
         scrollRef.current?.scrollBy({ left: -96, behavior: 'smooth' });
     }
@@ -31,6 +30,8 @@ export default function ModifierGroup({ group, selectedIds, defaultIds, onToggle
     function scrollRight() {
         scrollRef.current?.scrollBy({ left: 96, behavior: 'smooth' });
     }
+
+    console.log("selectedIds", selectedIds);
 
     return (
         <div className={`mb-8 rounded-xl p-3 transition-all duration-700 ${hasError ? 'ring-2 ring-red-500' : 'ring-0 ring-transparent'}`}>

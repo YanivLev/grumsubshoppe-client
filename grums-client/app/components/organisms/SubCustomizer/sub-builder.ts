@@ -29,8 +29,10 @@ export function getRemovedDefaults(itemId: string, groups: IModifierGroup[], sel
 export function calculatePrice(item: IItem, groups: IModifierGroup[], selections: Selections) : number {
     const defaultIds = getDefaultIds(item.id);
     const selectedModifiers = getAllModifiers(groups).filter(mod => selections.selectedIds.includes(mod.id));
+    const repalcementIds = getReplacements(item.id, groups, selections).map(replacement => replacement.added.id);
     
     const modifiersPrice = selectedModifiers.reduce((sum, modifier) => {
+        const isReplacement = repalcementIds.includes(modifier.id);
         const isDefault = defaultIds.includes(modifier.id);
         const isExtra = selections.extraIds.includes(modifier.id);
         const price = modifier.price ?? 0;
@@ -67,7 +69,8 @@ export function getModifierLabel(mod: ICartModifier) : string {
     return mod.name;
 }
 
-export function getModifierPrice(price: number, isDefault: boolean, isExtra: boolean): number {
+export function getModifierPrice(price: number, isDefault: boolean, isExtra: boolean, isReplacement: boolean): number {
+    if (isReplacement) return isExtra && !isDefault ? price: 0;
     if (isDefault) return isExtra ? price : 0;
     return isExtra ? price * 2 : price;
   }
