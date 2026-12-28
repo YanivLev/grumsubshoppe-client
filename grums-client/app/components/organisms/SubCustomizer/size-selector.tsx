@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useEffect } from 'react';
+import { useState } from 'react';
 import { IItem } from "@/app/common/interfaces/item.interface";
 import { IModifierGroup } from "@/app/common/interfaces/modifier.interface";
 import SizeVariant from '../../molecules/SizeVariant';

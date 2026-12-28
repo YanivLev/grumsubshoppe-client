@@ -16,7 +16,7 @@ interface NavLinkProps {
 }
 
 
-export default function NavLink({href, children, className="", onClick }: NavLinkProps) {
+export default function NavLink({href, children, onClick }: NavLinkProps) {
     return (
         <Link 
             href={href}

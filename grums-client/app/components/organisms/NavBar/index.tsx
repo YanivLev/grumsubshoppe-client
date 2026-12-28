@@ -5,7 +5,6 @@ import IconButton from "@/app/components/atoms/IconButton";
 import GrumsLogo from "@/app/components/atoms/GrumsLogo";
 import NavLink from "@/app/components/atoms/NavLink";
 import MobileDrawer from "./mobile-drawer"
-import SearchBar from "./search-bar"
 import { useState } from "react";
 import { IBM_Plex_Sans } from "next/font/google";
 import CartIcon from '@/app/components/atoms/CartIcon';
@@ -17,7 +16,6 @@ const ibmPlex = IBM_Plex_Sans({
 });
 
 export default function Navbar() {
-  const [searchOpen, setSearchOpen] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
 
   return (

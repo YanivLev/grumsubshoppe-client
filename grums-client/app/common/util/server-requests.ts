@@ -2,7 +2,7 @@ import 'server-only';
 
 const API_URL = process.env.API_URL;
 
-async function request(path: string, options: RequestInit = {}) : Promise<any> {
+async function request(path: string, options: RequestInit = {}) {
     const url = `${API_URL}/${path}`;
 
     const res = await fetch(url, {...options,

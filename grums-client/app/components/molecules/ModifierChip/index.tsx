@@ -10,7 +10,7 @@ interface ModifierChipProps {
 }
 
 
-export default function ModifierChip({label, selected, isDefault, onToggle, isExtra, onExtra, isLight, onLight}: ModifierChipProps) {
+export default function ModifierChip({label, selected, onToggle, isExtra, onExtra, isLight, onLight}: ModifierChipProps) {
     return (
         <div className="relative flex flex-col items-center gap-2 cursor-pointer w-[80px]">
             <button onClick={onToggle}

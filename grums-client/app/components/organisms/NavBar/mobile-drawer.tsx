@@ -4,14 +4,12 @@ import Link from "next/link";
 import { useRef } from "react";
 import NavLink from "@/app/components/atoms/NavLink";
 
-interface MobileDrawerProps {
+type MobileDrawerProps = {
     isOpen: boolean;
     onClose: () => void;
 }
 
 export default function MobileDrawer({ isOpen, onClose }: MobileDrawerProps) {
-    const inputRef = useRef<HTMLInputElement | null>(null);
-
     return (
         <div
           className={`lg:hidden fixed inset-x-0 top-20 z-30 origin-top bg-white transition-all duration-200 ${

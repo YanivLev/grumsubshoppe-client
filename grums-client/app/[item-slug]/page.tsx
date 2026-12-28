@@ -58,7 +58,7 @@ export default async function EditSubPage({ params, searchParams }: PageProps) {
   const { 'item-slug': slug } = await params;
   const { id, edit: editCartItemId } = await searchParams;
 
-  const { name, variations } = await loadItem(id);
+  const { variations } = await loadItem(id);
   const modifiersByVariation = await loadModifiersByVariation(variations);
 
   return (
