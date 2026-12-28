@@ -38,7 +38,7 @@ export function calculatePrice(item: IItem, groups: IModifierGroup[], selections
         const price = modifier.price ?? 0;
 
         if (isDefault) return sum + (isExtra ? price : 0);
-        return sum + (isExtra ? price * 2 : price);
+        return sum + getModifierPrice(price, isDefault, isExtra, isReplacement);
     }, 0);
 
     return ((item.price ?? 0) + modifiersPrice) * selections.quantity;
