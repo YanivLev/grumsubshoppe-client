@@ -5,7 +5,7 @@ import getItemGroupById from "@/app/actions/item/get-item-group";
 import { getModifierGroups, getModifiers } from "@/app/actions/item/get-modifiers";
 import { IItem } from "@/app/common/interfaces/item.interface";
 import { IModifierGroup } from "@/app/common/interfaces/modifier.interface";
-import SubCustomizer from '@/app/components/organisms/SubCustomizer';
+import SubCustomizer from '@/app/components/organisms/SubCustomizer/index';
 
 type PageProps = {
   params: Promise<{ 'item-slug': string }>;
@@ -64,7 +64,6 @@ export default async function EditSubPage({ params, searchParams }: PageProps) {
   return (
     <main className="max-w-7xl mx-auto px-6 py-10">
       <SubCustomizer
-        name={name}
         variations={variations}
         modifiersByVariation={modifiersByVariation}
         itemPath={`/${slug}?id=${id}`}
