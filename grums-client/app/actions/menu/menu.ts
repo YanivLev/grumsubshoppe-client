@@ -6,48 +6,36 @@ import { IItem } from '@/app/common/interfaces/item.interface';
 import { IItemGroup } from '@/app/common/interfaces/item-group.interface';
 import { IMenuSection, MenuCard } from '@/app/common/interfaces/menu.interface';
 
-async function getCategories(): Promise<ICategory[]> {
-    'use cache'
-    cacheLife('hours');
-    return await get('clover/inventory/categories');
-}
-
-async function getItemGroup (id: string): Promise<IItemGroup> {
+export async function getMenu(): Promise<IMenuSection[]> {
     'use cache';
     cacheLife('hours');
-    return get(`clover/inventory/item-groups/${id}`);
-}
+  
+    const [categories, groups]: [ICategory[], IItemGroup[]] = await Promise.all([
+      get('clover/inventory/categories'),
+      get('clover/inventory/item-groups'),
+    ]);
 
-async function getCategoryCards(categoryId: string): Promise<MenuCard[]> {
-    'use cache'
-    cacheLife('hours');
-    const items: IItem[] = await get(`clover/inventory/categories/${categoryId}`);
-
-    const groupIds = [...new Set(items.filter(item => item.itemGroup).map(item => item.itemGroup!.id))];
-    const groups = await Promise.all(groupIds.map(getItemGroup));
-    const groupsById = new Map(groups.map(group => [group.id, group]));  
-
-    const cards: MenuCard[] = [];
-    const seenGroupIds = new Set<string>();
-    for (const item of items) {
-        if (!item.itemGroup) {
-            cards.push(item);
-        } else if(!seenGroupIds.has(item.itemGroup.id)) {
-            seenGroupIds.add(item.itemGroup.id);
-            cards.push(groupsById.get(item.itemGroup.id)!);
-        }
+    const groupByItemId = new Map<string, IItemGroup>();
+    for (const group of groups) {
+      for (const item of group.items?.elements ?? []) {
+        groupByItemId.set(item.id, group);
+      }
     }
-    
-    return cards;
-}
 
-export async function getMenu(): Promise<IMenuSection[]> {
-    const categories = await getCategories();
-    return Promise.all(
-        categories.map(async category => ({
-            id: category.id,
-            name: category.name,
-            cards: await getCategoryCards(category.id),
-        }))
-    );
-}
+    return categories.map(category => {
+      const cards: MenuCard[] = [];
+      const seenGroupIds = new Set<string>();
+  
+      for (const item of category.items?.elements ?? []) {
+        const group = groupByItemId.get(item.id);
+        if (!group) {
+          cards.push(item);
+        } else if (!seenGroupIds.has(group.id)) {
+          seenGroupIds.add(group.id);
+          cards.push(group);
+        }
+      }
+  
+      return { id: category.id, name: category.name, cards };
+    });
+  }
