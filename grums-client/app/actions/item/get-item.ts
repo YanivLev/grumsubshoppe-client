@@ -1,13 +1,12 @@
 "use server"
 
-import {getById} from "@/app/common/util/server-requests";
+import {get} from "@/app/common/util/server-requests";
 
 export default async function getItemById(itemId: string) {
     try {
-    const data = await getById(`clover/inventory/${itemId}`, itemId);
-    return data;
+        const data = await get(`clover/inventory/${itemId}`);
+        return data;
     } catch (error) {
-    console.error("Fetch Error:", error);
-    return [];
+        throw error;
     }
 }

@@ -35,7 +35,7 @@ export function getPickupTimeSlots(dayOffset: number): { value: string; label: s
     }
 
     const cutoff = new Date(startTime);
-    cutoff.setHours(17, 30, 0, 0);
+    cutoff.setHours(17, 0, 0, 0);
 
     for (let i = 0; ; i++) {
         const d = new Date(startTime.getTime() + i * 15 * 60 * 1000);

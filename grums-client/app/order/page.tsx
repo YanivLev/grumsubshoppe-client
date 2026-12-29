@@ -19,7 +19,7 @@ import PickupTimeSelector from '../components/organisms/PickupTimeSelector';
 import TipSelector from '../components/organisms/TipSelector';
 import CardDetailsForm from '../components/organisms/CardDetailsInput';
 import OrderSummaryPanel from '../components/organisms/OrderSummaryPanel';
-import { getNowEastern, getDayOptions, getPickupTimeSlots } from '@/app/common/util/pickup-time';
+import { getDayOptions, getPickupTimeSlots } from '@/app/common/util/pickup-time';
 
 declare global {
     interface Window {
@@ -177,7 +177,7 @@ export default function OrderPage() {
             try {
                 await linkCustomerToOrder(order.id, customer.id);
                 await pay({ orderId: order.id, source: token, amount: order.total, tipAmount });
-            } catch (error) {
+            } catch {
                 await deleteOrder(order.id);
                 await deleteCustomer(customer.id);
                 setError('Payment Failed. Please Try Again.');

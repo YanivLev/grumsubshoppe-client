@@ -70,7 +70,7 @@ export default function OrderConfirmedPage() {
                                     }),
                                 ...(item.removedModifiers ?? []).map(m => `No ${m.name}`),
                             ];
-                            const note = item.note?.split('\n').find(l => l.startsWith('\x1F'))?.slice(1);
+
                             return (
                                 <div key={item.cartItemId} className="flex justify-between gap-4 text-sm">
                                     <div>
@@ -78,7 +78,7 @@ export default function OrderConfirmedPage() {
                                         {modifierLabels.length > 0 && (
                                             <p className="text-xs text-gray-400 mt-0.5">{modifierLabels.join(', ')}</p>
                                         )}
-                                        {note && <p className="text-xs text-gray-400 mt-0.5">{note}</p>}
+                                        {item.note && <p className="text-xs text-gray-400 mt-0.5">{item.note}</p>}
                                     </div>
                                     <span className="text-gray-700 shrink-0">${(item.totalPrice / 100).toFixed(2)}</span>
                                 </div>

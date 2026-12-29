@@ -1,7 +1,7 @@
 import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
 
-interface ICartModifier {
+export interface ICartModifier {
     id: string;
     name: string;
     price: number;
@@ -10,6 +10,7 @@ interface ICartModifier {
     isLight: boolean;
     isReplacement: boolean;
     replacedName?: string;
+    isSizeMod?: boolean;
 }
 
 export interface ICartItem {
@@ -37,18 +38,13 @@ interface ICartStore {
     clearCart: () => void;
     hasHydrated: boolean;
     setHasHydrated: (state: boolean) => void;
-  }
-
-  function generateId(): string {
+}
+ 
+function generateId(){
     if (typeof crypto !== 'undefined' && crypto.randomUUID) {
-      return crypto.randomUUID();
+      return String(crypto.randomUUID());
     }
-    return 'xxxxxxxx-xxxx-xxxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, (c) => {
-      const r = Math.random() * 16 | 0;
-      const v = c === 'x' ? r : (r & 0x3 | 0x8);
-      return v.toString(16);
-    });
-  }
+}
 
 export const useCartStore = create<ICartStore>() (
     persist(
@@ -68,12 +64,11 @@ export const useCartStore = create<ICartStore>() (
                 const sortedA = [...i.modifiers].sort((a, b) => a.id.localeCompare(b.id));
                 const sortedB = [...item.modifiers].sort((a, b) => a.id.localeCompare(b.id));
                 return sortedA.every((mod, idx) =>
-                mod.id === sortedB[idx].id &&
-                mod.isExtra === sortedB[idx].isExtra &&
-                mod.isLight === sortedB[idx].isLight
+                    mod.id === sortedB[idx].id &&
+                    mod.isExtra === sortedB[idx].isExtra &&
+                    mod.isLight === sortedB[idx].isLight
                 );
             });
-
 
             if (match) {
                 const newQuantity = match.quantity + item.quantity;
@@ -85,9 +80,8 @@ export const useCartStore = create<ICartStore>() (
                 ),
                 };
             }
-
             return {
-                items: [...state.items, { ...item, cartItemId: generateId() }],
+                items: [...state.items, { ...item, cartItemId: String(generateId()) }],
             };
             }),
         removeItem: (cartItemId) =>

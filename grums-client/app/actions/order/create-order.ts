@@ -25,7 +25,7 @@ export async function createOrder(items: ICartItem[], pickupTime?: string) {
                 amount: 0,
             })),
         ],
-        note: item.note?.split('\n').find(line => line.startsWith('\x1F'))?.slice(1),
+        note: item.note
     }));
 
     return post('clover/orders', {

@@ -1,9 +1,9 @@
 import MenuManager from "@/app/components/organisms/MenuManager";
 import HeroSection from "@/app/components/organisms/HeroSection";
-import getCategories from "./actions/menu/get-categories";
+import { getMenu } from '@/app/actions/menu/menu';
 
 export default async function Home() {
-    const categories = await getCategories();
+    const menu = await getMenu();
 
   // if (!categories.items || categories.items.length === 0) {
   //   return <p className="text-center py-10">No items available.</p>;
@@ -15,10 +15,10 @@ export default async function Home() {
       <section id="menu" className="max-w-6xl mx-auto py-12 px-4">
       <div className="text-center mb-10">
         <h2 className="text-4xl font-black uppercase italic">Menu</h2>
-        <p className="text-gray-500">Choose a category to view items</p>
+        <p className="text-gray-500"></p>
       </div>
       
-        <MenuManager initialCategories={categories} />
+        <MenuManager menu={menu} />
       </section>
     </>
   );

@@ -1,15 +1,15 @@
 "use server"
 
-import { getById } from "@/app/common/util/server-requests";
+import { get } from "@/app/common/util/server-requests";
 import { cache } from 'react';
 
 const fetchModifierGroups = cache(async (itemId: string) => {
-    const data = await getById(`clover/inventory/${itemId}`, itemId);
+    const data = await get(`clover/inventory/${itemId}`);
     return data.modifierGroups?.elements ?? [];
 });
 
 const fetchModifiers = cache(async (modifierGroupsId: string) => {
-    const data = await getById(`clover/inventory/modifier-groups/${modifierGroupsId}`, modifierGroupsId);
+    const data = await get(`clover/inventory/modifier-groups/${modifierGroupsId}`);
     return data.modifiers?.elements ?? [];
 });
 
