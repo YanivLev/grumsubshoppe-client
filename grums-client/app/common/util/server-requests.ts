@@ -19,6 +19,6 @@ async function request(path: string, options: RequestInit = {}) {
     return res.json();
 }
 
-export const get = (path: string) => request(path);
+export const get = (path: string, options: RequestInit = {}) => request(path, options);
 export const post = (path: string, body: unknown) => request(path, { method: 'POST', body: JSON.stringify(body) });
 export const del = (path: string) => request(path, { method: 'DELETE' });
