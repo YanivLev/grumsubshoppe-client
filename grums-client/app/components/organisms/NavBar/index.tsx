@@ -8,6 +8,8 @@ import MobileDrawer from "./mobile-drawer"
 import { useState } from "react";
 import { IBM_Plex_Sans } from "next/font/google";
 import CartIcon from '@/app/components/atoms/CartIcon';
+import useAdmin from '@/app/common/hooks/use-admin';
+import AdminBadge from '../../molecules/AdminBadge';
 
 const ibmPlex = IBM_Plex_Sans({
   subsets: ["latin"],
@@ -17,6 +19,7 @@ const ibmPlex = IBM_Plex_Sans({
 
 export default function Navbar() {
   const [menuOpen, setMenuOpen] = useState(false);
+  const admin = useAdmin();
 
   return (
     <>
@@ -53,6 +56,7 @@ export default function Navbar() {
 
             {/* RIGHT: search + order (no overlap) */}
             <div className="relative flex items-center justify-end gap-4 min-w-0">
+              {admin && <AdminBadge admin={admin} />}
               <CartIcon />
             </div>
           </div>
@@ -84,6 +88,7 @@ export default function Navbar() {
               >
                 <i className="bx bx-phone-call text-green-700 text-2xl" aria-hidden="true" />
               </IconButton>
+              {admin && <AdminBadge admin={admin} />}
               <CartIcon />
             </div>
           </div>
