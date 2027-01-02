@@ -36,5 +36,5 @@ export async function GET(request: NextRequest) {
         path:'/',
     })
 
-    return NextResponse.redirect(new URL('/admin', request.url)); 
+    return NextResponse.redirect(new URL('/', request.url)); 
 }
